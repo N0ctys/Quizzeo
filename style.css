@@ -45,7 +45,7 @@ body {
 
 main {
   width: 100%;
-  max-width: 480px;
+  max-width: 800px;
   background-color: var(--bg-card);
   border-radius: 18px;
   padding: 2.5rem 2rem;
@@ -54,7 +54,7 @@ main {
 }
 
 .tire-inscrption {
-  text-align: center;
+  text-align: left;
   margin-bottom: 2rem;
 }
 
@@ -68,7 +68,7 @@ main {
 }
 
 .tire-inscrption p {
-  font-size: 0.95rem;
+  font-size: 1.125rem;
   color: var(--text-muted);
 }
 
