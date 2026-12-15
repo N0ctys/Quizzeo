@@ -1,7 +1,6 @@
 :root {
   --primary: #7C3AED;
   --primary-hover: #6D28D9;
-  --accent: #F59E0B;
   --bg-page: #0B1120;
   --bg-card: #151E32;
   --bg-input: #0F172A;
@@ -17,20 +16,6 @@
   padding: 0;
 }
 
-h1 {
-  display: inline-block;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 700;
-  font-size: 1.95rem;
-  margin-bottom: 0.5rem;
-  letter-spacing: -0.02em;
-  background: linear-gradient(135deg, var(--primary) 0%, #F43F5E 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
 body {
   font-family: 'Inter', sans-serif;
   background: radial-gradient(circle at top, rgba(124, 58, 237, 0.22), transparent 55%), var(--bg-page);
@@ -43,9 +28,18 @@ body {
   padding: 2rem 1rem;
 }
 
-.main-inscription {
+.main-inscription{
   width: 100%;
-  max-width: 800px;
+  max-width: 520px;
+  background-color: var(--bg-card);
+  border-radius: 18px;
+  padding: 2.5rem 2rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-color);
+}
+.main-connexion {
+  width: 100%;
+  max-width: 520px;
   background-color: var(--bg-card);
   border-radius: 18px;
   padding: 2.5rem 2rem;
@@ -53,93 +47,230 @@ body {
   border: 1px solid var(--border-color);
 }
 
-.tire-inscrption {
+.tire-inscrption{
   text-align: left;
-  margin-bottom: 2rem;
+  margin-bottom: 1.75rem;
+}
+.titre-connexion {
+  text-align: left;
+  margin-bottom: 1.75rem;
 }
 
-.tire-inscrption h1 {
+.tire-inscrption h1{
+  display: inline-block;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 700;
   font-size: 1.95rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
   letter-spacing: -0.02em;
-  filter: drop-shadow(0 0 18px rgba(124, 58, 237, 0.35));
+  background: linear-gradient(90deg, #8B5CF6 0%, #F43F5E 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.titre-connexion h1 {
+  display: inline-block;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1.95rem;
+  margin-bottom: 0.4rem;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #8B5CF6 0%, #F43F5E 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
-.tire-inscrption p {
-  font-size: 1.125rem;
+.tire-inscrption p{
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+.titre-connexion p {
+  font-size: 0.95rem;
   color: var(--text-muted);
 }
 
-section h2 {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 700;
-  font-size: 1.2rem;
-  color: var(--accent);
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border-color);
+form.adhesion{
+  display: flex;
+  flex-direction: column;
 }
-
-form.adhesion {
+form.Connexion{
+  display: flex;
+  flex-direction: column;
+}
+.Connexion {
   display: flex;
   flex-direction: column;
 }
 
-form.adhesion label {
+form label{
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-main);
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.45rem;
+}
+.Connexion label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 0.45rem;
 }
 
-form.adhesion input,
-form.adhesion select {
+form input{
   width: 100%;
-  padding: 0.75rem 1rem;
+  padding: 0.8rem 1rem;
   font-family: 'Inter', sans-serif;
   font-size: 0.95rem;
   color: var(--text-main);
   background-color: var(--bg-input);
   border: 1px solid var(--border-color);
   border-radius: 10px;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.2rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+form select{
+  width: 100%;
+  padding: 0.8rem 1rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  color: var(--text-main);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  margin-bottom: 1.2rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.Connexion input{
+  width: 100%;
+  padding: 0.8rem 1rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  color: var(--text-main);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  margin-bottom: 1.2rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.Connexion select {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  color: var(--text-main);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  margin-bottom: 1.2rem;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-form.adhesion input::placeholder {
+form input::placeholder{
+  color: #64748B;
+}
+.Connexion input::placeholder {
   color: #64748B;
 }
 
-form.adhesion input:focus,
-form.adhesion select:focus {
+form input:focus{
+  outline: none;
+  background-color: #131C31;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+form select:focus{
+  outline: none;
+  background-color: #131C31;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+.Connexion input:focus {
+  outline: none;
+  background-color: #131C31;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+.Connexion select:focus {
   outline: none;
   background-color: #131C31;
   border-color: var(--primary);
   box-shadow: 0 0 0 4px var(--focus-ring);
 }
 
-form.adhesion button {
+.Connexion button {
   margin-top: 0.5rem;
-  padding: 0.85rem 1.5rem;
+  padding: 0.9rem 1.5rem;
+  width: 100%;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 700;
   font-size: 1rem;
   color: #FFFFFF;
-  background: linear-gradient(135deg, var(--primary) 0%, #F43F5E 100%);
+  background: linear-gradient(90deg, #7C3AED 0%, #F43F5E 100%);
   border: none;
   border-radius: 10px;
   cursor: pointer;
   box-shadow: 0 10px 24px rgba(124, 58, 237, 0.35);
-  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  transition: transform 0.1s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
+.adhesion button {
+  margin-top: 0.5rem;
+  padding: 0.9rem 1.5rem;
+  width: 100%;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #FFFFFF;
+  background: linear-gradient(90deg, #7C3AED 0%, #F43F5E 100%);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(124, 58, 237, 0.35);
+  transition: transform 0.1s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.adhesion button:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 12px 28px rgba(124, 58, 237, 0.35); 
 
-form.adhesion button:hover {
-  background: linear-gradient(135deg, var(--primary-hover) 0%, #E11D48 100%);
+}
+.adhesion button:active {
+  transform: scale(0.99);
+}
+.Connexion button:hover {
+  filter: brightness(1.08);
   box-shadow: 0 12px 28px rgba(244, 63, 94, 0.35);
 }
 
-form.adhesion button:active {
+.Connexion button:active {
   transform: scale(0.99);
+}
+
+.erreur {
+  color: #FB7185;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.succes {
+  color: #34D399;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.lien-inscription {
+  margin-top: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.lien-inscription a {
+  color: #A78BFA;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.lien-inscription a:hover {
+  text-decoration: underline;
 }
