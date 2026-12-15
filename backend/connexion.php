@@ -1,57 +1,53 @@
 <?php
 session_start();
-require_once 'db.php';
 
 $erreur = "";
 
+// Correspondance rôle (valeur en BDD) => page
+$pages = [
+    "admin"       => "../frontend/index-admin.php",
+    "ecole"       => "../frontend/index-ecole.php",
+    "utilisateur" => "../frontend/index-utilisateur.php",
+    "entreprise"  => "../frontend/index-entreprise.php",
+];
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email = trim($_POST["email"] ?? "");
-    $mdp = $_POST["mdp"] ?? "";
+    $mdp   = $_POST["mdp"] ?? "";
 
     if ($email === "" || $mdp === "") {
         $erreur = "Merci de remplir tous les champs.";
     } else {
-        try {
-            $stmt = $pdo->prepare(
-                'SELECT id, mail, Nom, Prenom, mdp, Role, actif
-                 FROM utilisateur
-                 WHERE mail = :mail
-                 LIMIT 1'
-            );
-            $stmt->execute(['mail' => $email]);
-            $user = $stmt->fetch();
+        // Connexion à la base (adapte host / user / mot de passe)
+        $pdo = new PDO(
+            "mysql:host=localhost;dbname=bdd_form;charset=utf8mb4",
+            "root",
+            "",
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+        );
 
-            if (!$user || !password_verify($mdp, $user["mdp"])) {
-                $erreur = "E-mail ou mot de passe incorrect.";
-            } elseif ((string) $user["actif"] === "0") {
-                $erreur = "Votre compte est désactivé.";
-            } else {
-                $updateStmt = $pdo->prepare(
-                    'UPDATE utilisateur SET derniere_connexion = :date_co WHERE id = :id'
-                );
-                $updateStmt->execute([
-                    'date_co' => date('Y-m-d H:i:s'),
-                    'id' => $user['id'],
-                ]);
+        $stmt = $pdo->prepare("SELECT id, mdp, Role FROM utilisateur WHERE mail = ?");
+        $stmt->execute([$email]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-                session_regenerate_id(true);
-                $_SESSION["user_id"] = $user["id"];
-                $_SESSION["prenom"] = $user["Prenom"];
-                $_SESSION["nom"] = $user["Nom"];
-                $_SESSION["role"] = $user["Role"];
+        if ($user && password_verify($mdp, $user["mdp"])) {
+            session_regenerate_id(true);
+            $role = strtolower(trim($user["Role"]));
 
-                if (strtolower((string) $user["Role"]) === "administrateur") {
-                    header("Location: index-admin.php");
-                } else {
-                    header("Location: index-admin.php");
-                }
+            $_SESSION["user_id"] = $user["id"];
+            $_SESSION["role"]    = $role;
+
+            if (isset($pages[$role])) {
+                header("Location: " . $pages[$role]);
                 exit;
             }
-        } catch (PDOException $e) {
-            $erreur = "Erreur lors de la connexion à la base de données.";
+            $erreur = "Rôle inconnu : contactez un administrateur.";
+        } else {
+            $erreur = "E-mail ou mot de passe incorrect.";
         }
     }
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -59,7 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Connexion QUIZZEO</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../frontend/style.css">
 </head>
 <body>
     <main class="main-connexion">
@@ -73,7 +69,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <?php endif; ?>
 
         <section>
-            <form action="connexion.php" method="post" class="Connexion">
+            <form action="#" method="post" class="Connexion">
                 <label for="email">Votre E-mail</label>
                 <input
                     type="email"
@@ -100,6 +96,5 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </p>
         </section>
     </main>
-    <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>
