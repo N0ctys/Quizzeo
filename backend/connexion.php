@@ -1,14 +1,16 @@
 <?php
 session_start();
+require_once __DIR__ . '/db.php';
 
 $erreur = "";
 
-
+// Rôle en BDD => page d'arrivée
 $pages = [
-    "admin"       => "../frontend/index-admin.php",
-    "ecole"       => "../frontend/index-ecole.php",
-    "utilisateur" => "../frontend/index-utilisateur.php",
-    "entreprise"  => "../frontend/index-entreprise.php",
+    "admin"          => "../frontend/index-admin.php",
+    "administrateur" => "../frontend/index-admin.php",
+    "ecole"          => "../frontend/index-ecole.php",
+    "entreprise"     => "../frontend/index-entreprise.php",
+    "utilisateur"    => "../frontend/index-user.php",
 ];
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -18,36 +20,35 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($email === "" || $mdp === "") {
         $erreur = "Merci de remplir tous les champs.";
     } else {
-        
-        $pdo = new PDO(
-            "mysql:host=localhost;dbname=bdd_form;charset=utf8mb4",
-            "root",
-            "",
-            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-        );
+        try {
+            $stmt = $pdo->prepare("SELECT id, Prenom, mdp, Role, actif FROM utilisateur WHERE mail = ?");
+            $stmt->execute([$email]);
+            $user = $stmt->fetch();
+            $role = strtolower(trim($user["Role"] ?? ""));
 
-        $stmt = $pdo->prepare("SELECT id, mdp, Role FROM utilisateur WHERE mail = ?");
-        $stmt->execute([$email]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$user || !password_verify($mdp, $user["mdp"])) {
+                $erreur = "E-mail ou mot de passe incorrect.";
+            } elseif ((string) $user["actif"] === "0") {
+                $erreur = "Votre compte est désactivé.";
+            } elseif (!isset($pages[$role])) {
+                $erreur = "Rôle inconnu : contactez un administrateur.";
+            } else {
+                $stmt = $pdo->prepare("UPDATE utilisateur SET derniere_connexion = ? WHERE id = ?");
+                $stmt->execute([date("Y-m-d H:i:s"), $user["id"]]);
 
-        if ($user && password_verify($mdp, $user["mdp"])) {
-            session_regenerate_id(true);
-            $role = strtolower(trim($user["Role"]));
+                session_regenerate_id(true);
+                $_SESSION["user_id"] = $user["id"];
+                $_SESSION["prenom"]  = $user["Prenom"];
+                $_SESSION["role"]    = $role;
 
-            $_SESSION["user_id"] = $user["id"];
-            $_SESSION["role"]    = $role;
-
-            if (isset($pages[$role])) {
                 header("Location: " . $pages[$role]);
                 exit;
             }
-            $erreur = "Rôle inconnu : contactez un administrateur.";
-        } else {
-            $erreur = "E-mail ou mot de passe incorrect.";
+        } catch (PDOException $e) {
+            $erreur = "Erreur lors de la connexion à la base de données.";
         }
     }
 }
-
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -96,5 +97,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </p>
         </section>
     </main>
+    <?php include __DIR__ . '/../frontend/footer.php'; ?>
 </body>
 </html>

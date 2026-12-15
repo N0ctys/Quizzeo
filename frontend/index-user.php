@@ -1,3 +1,15 @@
+<?php
+// Données d'exemple, à remplacer par les requêtes SQL quand la connexion marchera
+$utilisateur = [
+    'pseudo' => 'Bernard',
+    'mail' => 'lea.bernard@exemple.fr',
+];
+
+$participations = [
+    ['titre' => 'Satisfaction client', 'createur' => 'Martin', 'date_' => '2026-12-11', 'note' => 12],
+    ['titre' => 'Histoire de France', 'createur' => 'Dupont', 'date_' => '2026-12-05', 'note' => 15],
+];
+?>
 <!doctype html>
 <html lang="fr">
   <head>
@@ -43,31 +55,22 @@
             </tr>
           </thead>
           <tbody>
-            <!-- à remplacer par une boucle dans php, pour afficher une ligne tr
-            par participation de l'utilisateur connecté -->
+            <?php foreach ($participations as $participation): ?>
             <tr>
-              <td data-label="Titre">Satisfaction client</td>
-              <td data-label="Créateur">Martin</td>
-              <td data-label="Répondu le">11/12/2026</td>
+              <td data-label="Titre"><?= htmlspecialchars($participation['titre']) ?></td>
+              <td data-label="Créateur"><?= htmlspecialchars($participation['createur']) ?></td>
+              <td data-label="Répondu le"><?= date('d/m/Y', strtotime($participation['date_'])) ?></td>
               <td data-label="Note">
-                <span class="badge badge-vert">12 / 20</span>
+                <span class="badge badge-vert"><?= $participation['note'] ?> / 20</span>
               </td>
             </tr>
-            <tr>
-              <td data-label="Titre">Histoire de France</td>
-              <td data-label="Créateur">Dupont</td>
-              <td data-label="Répondu le">05/12/2026</td>
-              <td data-label="Note">
-                <span class="badge badge-vert">15 / 20</span>
-              </td>
-            </tr>
+            <?php endforeach; ?>
           </tbody>
         </table>
       </section>
 
       <section>
         <h2>Mon profil</h2>
-        <!-- à relier en php : pré-remplir avec les infos de l'utilisateur connecté -->
         <form action="#" method="post" class="adhesion form-profil">
           <div>
             <label for="pseudo">Pseudo</label>
@@ -77,7 +80,7 @@
               name="pseudo"
               required
               maxlength="50"
-              value="Bernard"
+              value="<?= htmlspecialchars($utilisateur['pseudo']) ?>"
             />
           </div>
           <div>
@@ -87,7 +90,7 @@
               id="email"
               name="email"
               required
-              value="lea.bernard@exemple.fr"
+              value="<?= htmlspecialchars($utilisateur['mail']) ?>"
             />
           </div>
           <div>

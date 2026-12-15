@@ -1,23 +1,66 @@
 <?php
+session_start();
+require_once 'db.php';
+
 $message = '';
 $erreur = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $prenom = trim($_POST['prenom'] ?? '');
+    $pseudo = trim($_POST['pseudo'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
-    $roles = $_POST['roles'] ?? '';
+    $roles = $_POST['roles'] ?? 'utilisateur';
+    $captcha = trim($_POST['captcha'] ?? '');
 
-    if ($prenom === '' || $email === '' || $password === '') {
+    $rolesAutorises = ['ecole', 'entreprise', 'utilisateur'];
+
+    if ($pseudo === '' || $email === '' || $password === '') {
         $erreur = 'Veuillez remplir tous les champs obligatoires.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $erreur = 'Adresse e-mail invalide.';
+    } elseif (!in_array($roles, $rolesAutorises, true)) {
+        $erreur = 'Rôle invalide.';
+    } elseif (!isset($_SESSION['captcha_reponse']) || $captcha !== (string) $_SESSION['captcha_reponse']) {
+        $erreur = 'Captcha incorrect, réessayez.';
     } else {
-        // Pense à hacher le mot de passe avant stockage :
-        // $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-        $message = 'Inscription prise en compte pour ' . htmlspecialchars($prenom, ENT_QUOTES, 'UTF-8') . ' (' . htmlspecialchars($roles, ENT_QUOTES, 'UTF-8') . ').';
+        try {
+            $checkStmt = $pdo->prepare('SELECT id FROM utilisateur WHERE mail = :mail LIMIT 1');
+            $checkStmt->execute(['mail' => $email]);
+
+            if ($checkStmt->fetch()) {
+                $erreur = 'Cette adresse e-mail est déjà utilisée.';
+            } else {
+                $id = uniqid('usr_', true);
+                $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+                $actif = 1;
+
+                $stmt = $pdo->prepare(
+                    'INSERT INTO utilisateur (id, mail, Nom, Prenom, mdp, derniere_connexion, Role, actif)
+                     VALUES (:id, :mail, :nom, :prenom, :mdp, :derniere_connexion, :role, :actif)'
+                );
+                $stmt->execute([
+                    'id' => $id,
+                    'mail' => $email,
+                    'nom' => null,
+                    'prenom' => $pseudo,
+                    'mdp' => $passwordHash,
+                    'derniere_connexion' => null,
+                    'role' => $roles,
+                    'actif' => $actif,
+                ]);
+
+                $message = 'Inscription prise en compte pour ' . htmlspecialchars($pseudo, ENT_QUOTES, 'UTF-8') . ' (' . htmlspecialchars($roles, ENT_QUOTES, 'UTF-8') . ').';
+            }
+        } catch (PDOException $e) {
+            $erreur = "Erreur lors de l'enregistrement en base de données.";
+        }
     }
 }
+
+// Nouveau calcul à chaque affichage de la page
+$a = random_int(1, 9);
+$b = random_int(1, 9);
+$_SESSION['captcha_reponse'] = $a + $b;
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -43,14 +86,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <section>
-            <form action="#" method="POST" class="adhesion">
-                <label for="prenom">Votre prénom</label>
+            <form action="main.php" method="POST" class="adhesion">
+                <label for="pseudo">Votre pseudo</label>
                 <input
                     type="text"
-                    id="prenom"
-                    name="prenom"
+                    id="pseudo"
+                    name="pseudo"
                     required
-                    placeholder="Alexandre59"
+                    placeholder="Alexandrelebg59"
                 />
 
                 <label for="email">Votre E-mail</label>
@@ -78,6 +121,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <option value="utilisateur">Utilisateur</option>
                 </select>
 
+                <div class="captcha-box">
+                    <label class="captcha-check">
+                        <input type="checkbox" id="captchaCheck" />
+                        <span>Je ne suis pas un robot</span>
+                    </label>
+                    <span class="captcha-logo">Quizzeo</span>
+                </div>
+
+                <div class="captcha-overlay" id="captchaOverlay">
+                    <div class="captcha-modal" role="dialog" aria-modal="true" aria-labelledby="captchaTitre">
+                        <p class="captcha-title" id="captchaTitre">Vérification</p>
+                        <label for="captcha">Combien font <?= $a ?> + <?= $b ?> ?</label>
+                        <input
+                            type="text"
+                            id="captcha"
+                            name="captcha"
+                            inputmode="numeric"
+                            autocomplete="off"
+                            placeholder="Votre réponse"
+                        />
+                        <p class="erreur" id="captchaErreur" hidden>Mauvaise réponse, réessayez.</p>
+                        <div class="captcha-actions">
+                            <button type="button" id="captchaCancel">Annuler</button>
+                            <button type="button" id="captchaOk">Valider</button>
+                        </div>
+                    </div>
+                </div>
+
                 <button type="submit">Enregistrer</button>
             </form>
 
@@ -86,5 +157,62 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </p>
         </section>
     </main>
+    <?php include __DIR__ . '/../frontend/footer.php'; ?>
+
+    <script>
+        const form = document.querySelector("form.adhesion");
+        const check = document.getElementById("captchaCheck");
+        const overlay = document.getElementById("captchaOverlay");
+        const reponse = document.getElementById("captcha");
+        const erreur = document.getElementById("captchaErreur");
+        let valide = false;
+
+        function ouvrir() {
+            overlay.classList.add("open");
+            reponse.focus();
+        }
+
+        function fermer() {
+            overlay.classList.remove("open");
+        }
+
+        function valider() {
+            valide = Number(reponse.value) === <?= $a + $b ?>;
+            check.checked = valide;
+            erreur.hidden = valide;
+            if (valide) {
+                fermer();
+            } else {
+                reponse.select();
+            }
+        }
+
+        document.querySelector(".captcha-box").addEventListener("click", (e) => {
+            e.preventDefault();
+            if (!valide) ouvrir();
+        });
+
+        document.getElementById("captchaOk").addEventListener("click", valider);
+        document.getElementById("captchaCancel").addEventListener("click", fermer);
+
+        reponse.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                valider();
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") fermer();
+        });
+
+        // Pas d'envoi tant que le captcha n'est pas bon
+        form.addEventListener("submit", (e) => {
+            if (!valide) {
+                e.preventDefault();
+                ouvrir();
+            }
+        });
+    </script>
 </body>
 </html>

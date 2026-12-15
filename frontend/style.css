@@ -610,3 +610,86 @@ table + h3 {
 .table-reponses {
   margin-top: 1.5rem;
 }
+
+/* ---------- CAPTCHA ---------- */
+.captcha-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.2rem;
+  border: 2px solid var(--primary);
+  cursor: pointer;
+}
+
+.adhesion .captcha-check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.captcha-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+}
+
+.captcha-logo {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.captcha-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(47, 35, 68, 0.6);
+}
+
+.captcha-overlay.open {
+  display: flex;
+}
+
+.captcha-modal {
+  width: 100%;
+  max-width: 320px;
+  padding: 1.5rem;
+  background-color: #ffffff;
+  border: 3px solid var(--primary);
+}
+
+.captcha-modal p {
+  margin-bottom: 0.75rem;
+}
+
+.captcha-modal .captcha-title {
+  font-family: "Montserrat", sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--coral);
+}
+
+.captcha-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.adhesion .captcha-actions button {
+  width: auto;
+  margin-top: 0;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  box-shadow: none;
+}
+
+.adhesion .captcha-actions #captchaCancel {
+  background-color: #ffffff;
+  border-color: var(--primary);
+}

@@ -145,24 +145,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Créer un questionnaire</title>
-<style>
-  body{font-family:system-ui,sans-serif;background:#f4f5f7;margin:0;padding:24px;color:#222}
-  .container{max-width:820px;margin:auto}
-  h1{margin-top:0}
-  .card{background:#fff;border-radius:10px;padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
-  label{display:block;font-weight:600;margin:10px 0 4px}
-  input[type=text],input[type=number],select{width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box}
-  .row{display:flex;gap:12px}.row>div{flex:1}
-  .option{display:flex;gap:8px;align-items:center;margin-top:8px}
-  .option input[type=text]{flex:1}
-  .option label{margin:0;font-weight:400;white-space:nowrap}
-  button{padding:8px 14px;border:0;border-radius:6px;cursor:pointer;background:#2563eb;color:#fff}
-  button.sec{background:#e5e7eb;color:#222}
-  button.del{background:#dc2626}
-  .erreur{background:#fee2e2;color:#991b1b;padding:10px 14px;border-radius:6px;margin-bottom:12px}
-  .ok{background:#dcfce7;color:#166534;padding:12px 14px;border-radius:6px;margin-bottom:12px}
-  .qhead{display:flex;justify-content:space-between;align-items:center}
-</style>
+<link rel="stylesheet" href="../frontend/style.css">
 </head>
 <body>
 <div class="container">
@@ -201,6 +184,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </p>
   </form>
 </div>
+
+<?php include __DIR__ . '/../frontend/footer.php'; ?>
 
 <script>
 let qCount = 0;

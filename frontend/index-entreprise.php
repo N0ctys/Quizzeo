@@ -46,7 +46,7 @@ $couleurs_statut = [
 
       <section>
         <h2>Mes quizz</h2>
-        <a href="creer_questionnaire.php" class="btn-creer">
+        <a href="../backend/creer_questionnaire.php" class="btn-creer">
           Créer un quizz
         </a>
         <table>

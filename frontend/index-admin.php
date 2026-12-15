@@ -20,6 +20,7 @@ $noms_roles = [
     'ecole' => 'École',
     'entreprise' => 'Entreprise',
     'utilisateur' => 'Utilisateur',
+    'admin' => 'Administrateur',
     'administrateur' => 'Administrateur',
 ];
 
