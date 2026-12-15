@@ -3,7 +3,7 @@ session_start();
 
 $erreur = "";
 
-// Correspondance rôle (valeur en BDD) => page
+
 $pages = [
     "admin"       => "../frontend/index-admin.php",
     "ecole"       => "../frontend/index-ecole.php",
@@ -18,7 +18,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($email === "" || $mdp === "") {
         $erreur = "Merci de remplir tous les champs.";
     } else {
-        // Connexion à la base (adapte host / user / mot de passe)
+        
         $pdo = new PDO(
             "mysql:host=localhost;dbname=bdd_form;charset=utf8mb4",
             "root",
