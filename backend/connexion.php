@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once 'db.php';
 
 $erreur = "";
 
@@ -10,15 +11,45 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($email === "" || $mdp === "") {
         $erreur = "Merci de remplir tous les champs.";
     } else {
-        // TODO : récupérer l'utilisateur en base de données avec cet e-mail
-        // $user = ... (requête préparée PDO)
-        // if ($user && password_verify($mdp, $user["mot_de_passe"])) {
-        //     $_SESSION["user_id"] = $user["id"];
-        //     header("Location: index.php");
-        //     exit;
-        // } else {
-        //     $erreur = "E-mail ou mot de passe incorrect.";
-        // }
+        try {
+            $stmt = $pdo->prepare(
+                'SELECT id, mail, Nom, Prenom, mdp, Role, actif
+                 FROM utilisateur
+                 WHERE mail = :mail
+                 LIMIT 1'
+            );
+            $stmt->execute(['mail' => $email]);
+            $user = $stmt->fetch();
+
+            if (!$user || !password_verify($mdp, $user["mdp"])) {
+                $erreur = "E-mail ou mot de passe incorrect.";
+            } elseif ((string) $user["actif"] === "0") {
+                $erreur = "Votre compte est désactivé.";
+            } else {
+                $updateStmt = $pdo->prepare(
+                    'UPDATE utilisateur SET derniere_connexion = :date_co WHERE id = :id'
+                );
+                $updateStmt->execute([
+                    'date_co' => date('Y-m-d H:i:s'),
+                    'id' => $user['id'],
+                ]);
+
+                session_regenerate_id(true);
+                $_SESSION["user_id"] = $user["id"];
+                $_SESSION["prenom"] = $user["Prenom"];
+                $_SESSION["nom"] = $user["Nom"];
+                $_SESSION["role"] = $user["Role"];
+
+                if (strtolower((string) $user["Role"]) === "administrateur") {
+                    header("Location: index-admin.php");
+                } else {
+                    header("Location: index-admin.php");
+                }
+                exit;
+            }
+        } catch (PDOException $e) {
+            $erreur = "Erreur lors de la connexion à la base de données.";
+        }
     }
 }
 ?>
@@ -42,7 +73,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <?php endif; ?>
 
         <section>
-            <form action="#" method="post" class="Connexion">
+            <form action="connexion.php" method="post" class="Connexion">
                 <label for="email">Votre E-mail</label>
                 <input
                     type="email"
@@ -69,5 +100,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </p>
         </section>
     </main>
+    <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>
