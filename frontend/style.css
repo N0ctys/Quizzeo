@@ -43,7 +43,7 @@ body {
   padding: 2rem 1rem;
 }
 
-main {
+.main-inscription {
   width: 100%;
   max-width: 800px;
   background-color: var(--bg-card);
