@@ -1,31 +1,40 @@
 <?php
-session_start();
-require_once 'db.php';
-if (($_SESSION["role"] ?? "") !== "admin") {
-    header("Location: connexion.php");
-    exit;
-}
+require_once __DIR__ . '/../backend/db.php';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_user_id'])) {
-    $targetUserId = $_POST['toggle_user_id'];
-    $stmt = $pdo->prepare('SELECT actif FROM utilisateur WHERE id = :id LIMIT
-1'); $stmt->execute(['id' => $targetUserId]); $row = $stmt->fetch(); if ($row) {
-$nouvelEtat = ((string) $row['actif'] === '1') ? 0 : 1; $upd =
-$pdo->prepare('UPDATE utilisateur SET actif = :actif WHERE id = :id');
-$upd->execute(['actif' => $nouvelEtat, 'id' => $targetUserId]); }
-header('Location: index-admin.php'); exit; } if ($_SERVER['REQUEST_METHOD'] ===
-'POST' && isset($_POST['toggle_quiz_id'])) { $targetQuizId =
-$_POST['toggle_quiz_id']; $stmt = $pdo->prepare('SELECT actif FROM questionnaire
-WHERE id = :id LIMIT 1'); $stmt->execute(['id' => $targetQuizId]); $row =
-$stmt->fetch(); if ($row) { $nouvelEtat = ((string) $row['actif'] === '1') ? 0 :
-1; $upd = $pdo->prepare('UPDATE questionnaire SET actif = :actif WHERE id =
-:id'); $upd->execute(['actif' => $nouvelEtat, 'id' => $targetQuizId]); }
-header('Location: index-admin.php'); exit; } $utilisateurs = $pdo->query(
-'SELECT id, Nom, Prenom, mail, Role, derniere_connexion, actif FROM utilisateur
-ORDER BY Nom ASC, Prenom ASC' )->fetchAll(); $questionnaires = $pdo->query(
-'SELECT q.id, q.titre, q.statut, q.actif, q.date_creation, u.Nom, u.Prenom FROM
-questionnaire q LEFT JOIN utilisateur u ON q.id_1 = u.id ORDER BY
-q.date_creation DESC' )->fetchAll(); ?>
+$utilisateurs = $pdo->query(
+    'SELECT Prenom AS pseudo, mail, Role AS role, derniere_connexion, IFNULL(actif, 1) AS actif
+     FROM utilisateur
+     ORDER BY Prenom'
+)->fetchAll();
+
+$liste_quizz = $pdo->query(
+    'SELECT questionnaire.titre, utilisateur.Prenom AS createur, questionnaire.date_creation,
+            questionnaire.statut, questionnaire.actif
+     FROM questionnaire
+     JOIN utilisateur ON questionnaire.id_1 = utilisateur.id
+     ORDER BY questionnaire.date_creation DESC'
+)->fetchAll();
+
+// Ce qui est écrit en BDD => ce qu'on affiche
+$noms_roles = [
+    'ecole' => 'École',
+    'entreprise' => 'Entreprise',
+    'utilisateur' => 'Utilisateur',
+    'administrateur' => 'Administrateur',
+];
+
+$noms_statut = [
+    'brouillon' => "En cours d'écriture",
+    'publie' => 'Lancé',
+    'termine' => 'Terminé',
+];
+
+$couleurs_statut = [
+    'brouillon' => 'badge-orange',
+    'publie' => 'badge-vert',
+    'termine' => '',
+];
+?>
 <!doctype html>
 <html lang="fr">
   <head>
@@ -46,67 +55,31 @@ q.date_creation DESC' )->fetchAll(); ?>
         <table>
           <thead>
             <tr>
-              <th>Nom</th>
-              <th>Prénom</th>
+              <th>Pseudo</th>
               <th>E-mail</th>
               <th>Rôle</th>
-              <th>Connexion</th>
+              <th>Dernière connexion</th>
               <th>Compte</th>
               <th>Action</th>
             </tr>
           </thead>
           <tbody>
-            <?php if (empty($utilisateurs)): ?>
+            <?php foreach ($utilisateurs as $utilisateur): ?>
             <tr>
-              <td colspan="7">Aucun utilisateur enregistré.</td>
-            </tr>
-            <?php else: ?> <?php foreach ($utilisateurs as $u): ?> <?php
-            $estActif = ((string) $u['actif'] === '1'); $estConnecte =
-            !empty($u['derniere_connexion']); ?>
-            <tr>
-              <td data-label="Nom">
-                <?= htmlspecialchars($u['Nom'] ?? '-', ENT_QUOTES, 'UTF-8') ?>
-              </td>
-              <td data-label="Prénom">
-                <?= htmlspecialchars($u['Prenom'] ?? '-', ENT_QUOTES, 'UTF-8')
-                ?>
-              </td>
-              <td data-label="E-mail">
-                <?= htmlspecialchars($u['mail'], ENT_QUOTES, 'UTF-8') ?>
-              </td>
-              <td data-label="Rôle">
-                <?= htmlspecialchars($u['Role'], ENT_QUOTES, 'UTF-8') ?>
-              </td>
-              <td data-label="Connexion">
-                <span class="badge <?= $estConnecte ? 'badge-vert' : '' ?>">
-                  <?= $estConnecte ? 'Connecté' : 'Hors ligne' ?>
-                </span>
+              <td data-label="Pseudo"><?= htmlspecialchars($utilisateur['pseudo'] ?? '') ?></td>
+              <td data-label="E-mail"><?= htmlspecialchars($utilisateur['mail']) ?></td>
+              <td data-label="Rôle"><?= htmlspecialchars($noms_roles[$utilisateur['role']] ?? $utilisateur['role']) ?></td>
+              <td data-label="Dernière connexion">
+                <?= $utilisateur['derniere_connexion'] ? date('d/m/Y', strtotime($utilisateur['derniere_connexion'])) : 'Jamais' ?>
               </td>
               <td data-label="Compte">
-                <span
-                  class="badge <?= $estActif ? 'badge-vert' : 'badge-rouge' ?> etat"
-                >
-                  <?= $estActif ? 'Actif' : 'Désactivé' ?>
-                </span>
+                <span class="badge <?= $utilisateur['actif'] ? 'badge-vert' : 'badge-rouge' ?> etat"><?= $utilisateur['actif'] ? 'Actif' : 'Désactivé' ?></span>
               </td>
               <td data-label="Action">
-                <form
-                  action="index-admin.php"
-                  method="POST"
-                  style="display: inline"
-                >
-                  <input
-                    type="hidden"
-                    name="toggle_user_id"
-                    value="<?= htmlspecialchars($u['id'], ENT_QUOTES, 'UTF-8') ?>"
-                  />
-                  <button type="submit" class="btn-etat">
-                    <?= $estActif ? 'Désactiver' : 'Activer' ?>
-                  </button>
-                </form>
+                <button type="button" class="btn-etat"><?= $utilisateur['actif'] ? 'Désactiver' : 'Activer' ?></button>
               </td>
             </tr>
-            <?php endforeach; ?> <?php endif; ?>
+            <?php endforeach; ?>
           </tbody>
         </table>
       </section>
@@ -125,61 +98,45 @@ q.date_creation DESC' )->fetchAll(); ?>
             </tr>
           </thead>
           <tbody>
-            <?php if (empty($questionnaires)): ?>
+            <?php if (!$liste_quizz): ?>
             <tr>
-              <td colspan="6">Aucun questionnaire enregistré.</td>
+              <td colspan="6">Aucun quizz pour le moment</td>
             </tr>
-            <?php else: ?> <?php foreach ($questionnaires as $q): ?> <?php
-            $quizActif = ((string) $q['actif'] === '1'); $createur =
-            trim(($q['Prenom'] ?? '') . ' ' . ($q['Nom'] ?? '')); $dateFormatee
-            = !empty($q['date_creation']) ? date('d/m/Y',
-            strtotime($q['date_creation'])) : '-'; ?>
+            <?php endif; ?>
+            <?php foreach ($liste_quizz as $quizz): ?>
             <tr>
-              <td data-label="Titre">
-                <?= htmlspecialchars($q['titre'] ?? '-', ENT_QUOTES, 'UTF-8') ?>
-              </td>
-              <td data-label="Créateur">
-                <?= htmlspecialchars($createur !== '' ? $createur : '-',
-                ENT_QUOTES, 'UTF-8') ?>
-              </td>
-              <td data-label="Date de création">
-                <?= htmlspecialchars($dateFormatee, ENT_QUOTES, 'UTF-8') ?>
-              </td>
+              <td data-label="Titre"><?= htmlspecialchars($quizz['titre'] ?? '') ?></td>
+              <td data-label="Créateur"><?= htmlspecialchars($quizz['createur'] ?? '') ?></td>
+              <td data-label="Date de création"><?= date('d/m/Y', strtotime($quizz['date_creation'])) ?></td>
               <td data-label="Statut">
-                <span class="badge badge-orange">
-                  <?= htmlspecialchars($q['statut'] ?? 'Brouillon', ENT_QUOTES,
-                  'UTF-8') ?>
-                </span>
+                <span class="badge <?= $couleurs_statut[$quizz['statut']] ?? '' ?>"><?= htmlspecialchars($noms_statut[$quizz['statut']] ?? $quizz['statut']) ?></span>
               </td>
               <td data-label="Quizz">
-                <span
-                  class="badge <?= $quizActif ? 'badge-vert' : 'badge-rouge' ?> etat"
-                >
-                  <?= $quizActif ? 'Actif' : 'Désactivé' ?>
-                </span>
+                <span class="badge <?= $quizz['actif'] ? 'badge-vert' : 'badge-rouge' ?> etat"><?= $quizz['actif'] ? 'Actif' : 'Désactivé' ?></span>
               </td>
               <td data-label="Action">
-                <form
-                  action="index-admin.php"
-                  method="POST"
-                  style="display: inline"
-                >
-                  <input
-                    type="hidden"
-                    name="toggle_quiz_id"
-                    value="<?= htmlspecialchars($q['id'], ENT_QUOTES, 'UTF-8') ?>"
-                  />
-                  <button type="submit" class="btn-etat">
-                    <?= $quizActif ? 'Désactiver' : 'Activer' ?>
-                  </button>
-                </form>
+                <button type="button" class="btn-etat"><?= $quizz['actif'] ? 'Désactiver' : 'Activer' ?></button>
               </td>
             </tr>
-            <?php endforeach; ?> <?php endif; ?>
+            <?php endforeach; ?>
           </tbody>
         </table>
       </section>
     </main>
+
     <?php include __DIR__ . '/footer.php'; ?>
+
+    <script>
+      // Change seulement l'affichage, rien n'est enregistré en BDD pour l'instant
+      document.querySelectorAll(".btn-etat").forEach((bouton) => {
+        bouton.addEventListener("click", () => {
+          const etat = bouton.closest("tr").querySelector(".etat");
+          const actif = etat.classList.toggle("badge-vert");
+          etat.classList.toggle("badge-rouge", !actif);
+          etat.textContent = actif ? "Actif" : "Désactivé";
+          bouton.textContent = actif ? "Désactiver" : "Activer";
+        });
+      });
+    </script>
   </body>
 </html>
