@@ -1,14 +1,21 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap");
+
+/* Couleurs du logo QUIZZEO : le contour, puis la version claire de l'ombre */
 :root {
-  --primary: #7c3aed;
-  --primary-hover: #6d28d9;
-  --accent: #f59e0b;
-  --bg-page: #0b1120;
-  --bg-card: #151e32;
-  --bg-input: #0f172a;
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --border-color: #334155;
-  --focus-ring: rgba(124, 58, 237, 0.32);
+  --primary: #8c72b5;
+  --primary-light: #dad5e8;
+  --primary-dark: #5f4689;
+  --coral: #f25a5a;
+  --coral-light: #f9cccc;
+  --coral-dark: #a32424;
+  --accent: #faa61c;
+  --accent-light: #fde5b9;
+  --accent-dark: #7a4a00;
+  --bg-page: #ffffff;
+  --bg-card: #ffffff;
+  --bg-hover: #f6f4fa;
+  --text-main: #2f2344;
+  --text-muted: #665a7c;
 }
 
 * {
@@ -19,329 +26,371 @@
 
 body {
   font-family: "Inter", sans-serif;
-  background:
-    radial-gradient(circle at top, rgba(124, 58, 237, 0.22), transparent 55%),
-    var(--bg-page);
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(var(--primary-light) 2px, transparent 2px),
+    radial-gradient(var(--primary-light) 2px, transparent 2px);
+  background-size: 28px 28px;
+  background-position:
+    0 0,
+    14px 14px;
   color: var(--text-main);
   line-height: 1.6;
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   padding: 2rem 1rem;
 }
 
-.main-inscription {
-  width: 100%;
-  max-width: 520px;
-  background-color: var(--bg-card);
-  border-radius: 18px;
-  padding: 2.5rem 2rem;
-  box-shadow:
-    0 20px 40px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-color);
+/* Bandeau avec le logo, en haut de toutes les pages */
+body::before {
+  content: "";
+  flex-shrink: 0;
+  align-self: stretch;
+  height: 104px;
+  margin: -2rem -1rem 2.5rem;
+  background: #ffffff url("logo.png") center / auto 56px no-repeat;
+  border-bottom: 3px solid var(--primary);
+  box-shadow: 0 8px 0 var(--primary-light);
 }
+
+.main-inscription,
 .main-connexion {
   width: 100%;
   max-width: 520px;
   background-color: var(--bg-card);
-  border-radius: 18px;
   padding: 2.5rem 2rem;
-  box-shadow:
-    0 20px 40px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-color);
+  border: 3px solid var(--primary);
+  box-shadow: 10px 10px 0 var(--primary-light);
 }
 
-.tire-inscrption {
-  text-align: left;
-  margin-bottom: 1.75rem;
-}
+.tire-inscrption,
 .titre-connexion {
   text-align: left;
   margin-bottom: 1.75rem;
 }
 
-.tire-inscrption h1 {
-  display: inline-block;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-weight: 700;
-  font-size: 1.95rem;
-  margin-bottom: 0.4rem;
-  letter-spacing: -0.02em;
-  background: linear-gradient(90deg, #8b5cf6 0%, #f43f5e 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-.titre-connexion h1 {
-  display: inline-block;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-weight: 700;
-  font-size: 1.95rem;
-  margin-bottom: 0.4rem;
-  letter-spacing: -0.02em;
-  background: linear-gradient(90deg, #8b5cf6 0%, #f43f5e 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+.tire-inscrption h1,
+.titre-connexion h1,
+.container > h1,
+.accueil h1 {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  font-size: 2.1rem;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+  color: var(--primary);
+  text-shadow: 3px 3px 0 var(--primary-light);
 }
 
-.tire-inscrption p {
-  font-size: 0.95rem;
-  color: var(--text-muted);
-}
+.tire-inscrption p,
 .titre-connexion p {
   font-size: 0.95rem;
   color: var(--text-muted);
 }
 
-form.adhesion {
-  display: flex;
-  flex-direction: column;
-}
-form.Connexion {
-  display: flex;
-  flex-direction: column;
-}
+form.adhesion,
+form.Connexion,
 .Connexion {
   display: flex;
   flex-direction: column;
 }
 
-form label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text-main);
-  margin-bottom: 0.45rem;
-}
+form label,
 .Connexion label {
+  display: block;
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-main);
   margin-bottom: 0.45rem;
 }
 
-form input {
-  width: 100%;
-  padding: 0.8rem 1rem;
-  font-family: "Inter", sans-serif;
-  font-size: 0.95rem;
-  color: var(--text-main);
-  background-color: var(--bg-input);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  margin-bottom: 1.2rem;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
-}
-form select {
-  width: 100%;
-  padding: 0.8rem 1rem;
-  font-family: "Inter", sans-serif;
-  font-size: 0.95rem;
-  color: var(--text-main);
-  background-color: var(--bg-input);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  margin-bottom: 1.2rem;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
-}
-.Connexion input {
-  width: 100%;
-  padding: 0.8rem 1rem;
-  font-family: "Inter", sans-serif;
-  font-size: 0.95rem;
-  color: var(--text-main);
-  background-color: var(--bg-input);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  margin-bottom: 1.2rem;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
-}
+form input[type="text"],
+form input[type="email"],
+form input[type="password"],
+form input[type="number"],
+form input[type="url"],
+form select,
+.Connexion input,
 .Connexion select {
   width: 100%;
-  padding: 0.8rem 1rem;
+  padding: 0.75rem 1rem;
   font-family: "Inter", sans-serif;
   font-size: 0.95rem;
   color: var(--text-main);
-  background-color: var(--bg-input);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
+  background-color: #ffffff;
+  border: 2px solid var(--primary);
+  border-radius: 0;
   margin-bottom: 1.2rem;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
+  transition: box-shadow 0.15s ease;
 }
 
-form input::placeholder {
-  color: #64748b;
-}
+form input::placeholder,
 .Connexion input::placeholder {
-  color: #64748b;
+  color: #776b8d;
 }
 
-form input:focus {
-  outline: none;
-  background-color: #131c31;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px var(--focus-ring);
-}
-form select:focus {
-  outline: none;
-  background-color: #131c31;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px var(--focus-ring);
-}
-.Connexion input:focus {
-  outline: none;
-  background-color: #131c31;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px var(--focus-ring);
-}
+form input:focus,
+form select:focus,
+.Connexion input:focus,
 .Connexion select:focus {
   outline: none;
-  background-color: #131c31;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px var(--focus-ring);
+  border-color: var(--primary-dark);
+  box-shadow: 4px 4px 0 var(--primary-light);
 }
 
-.Connexion button {
+.Connexion button,
+.adhesion button,
+#form button[type="submit"],
+.btn-creer {
   margin-top: 0.5rem;
-  padding: 0.9rem 1.5rem;
+  padding: 0.8rem 1.5rem;
   width: 100%;
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Montserrat", sans-serif;
   font-weight: 700;
   font-size: 1rem;
-  color: #ffffff;
-  background: linear-gradient(90deg, #7c3aed 0%, #f43f5e 100%);
-  border: none;
-  border-radius: 10px;
+  color: var(--text-main);
+  background-color: var(--coral-light);
+  border: 3px solid var(--coral);
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(124, 58, 237, 0.35);
+  box-shadow: 6px 6px 0 var(--coral-light);
   transition:
     transform 0.1s ease,
-    box-shadow 0.2s ease,
-    filter 0.2s ease;
-}
-.adhesion button {
-  margin-top: 0.5rem;
-  padding: 0.9rem 1.5rem;
-  width: 100%;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-weight: 700;
-  font-size: 1rem;
-  color: #ffffff;
-  background: linear-gradient(90deg, #7c3aed 0%, #f43f5e 100%);
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  box-shadow: 0 10px 24px rgba(124, 58, 237, 0.35);
-  transition:
-    transform 0.1s ease,
-    box-shadow 0.2s ease,
-    filter 0.2s ease;
-}
-.adhesion button:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 12px 28px rgba(124, 58, 237, 0.35);
-}
-.adhesion button:active {
-  transform: scale(0.99);
-}
-.Connexion button:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 12px 28px rgba(244, 63, 94, 0.35);
+    box-shadow 0.1s ease;
 }
 
-.Connexion button:active {
-  transform: scale(0.99);
+.Connexion button:hover,
+.adhesion button:hover,
+#form button[type="submit"]:hover,
+.btn-creer:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 4px 4px 0 var(--coral-light);
+}
+
+.Connexion button:active,
+.adhesion button:active,
+#form button[type="submit"]:active,
+.btn-creer:active {
+  transform: translate(6px, 6px);
+  box-shadow: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--primary-dark);
+  outline-offset: 3px;
 }
 
 .erreur {
-  color: #fb7185;
+  color: var(--coral-dark);
+  background-color: #fdeeee;
+  border: 2px solid var(--coral);
+  padding: 0.75rem 1rem;
   margin-bottom: 1rem;
   font-size: 0.9rem;
+  font-weight: 600;
 }
 
-.succes {
-  color: #34d399;
-  margin-bottom: 1rem;
-  font-size: 0.9rem;
+.succes,
+.ok {
+  color: var(--primary-dark);
+  background-color: var(--bg-hover);
+  border: 2px solid var(--primary);
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.ok code {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  background-color: #ffffff;
+  border: 1px solid var(--primary);
+  color: var(--text-main);
+  font-size: 0.85rem;
 }
 
 .lien-inscription {
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
   font-size: 0.9rem;
   color: var(--text-muted);
   text-align: center;
 }
 
 .lien-inscription a {
-  color: #a78bfa;
-  text-decoration: none;
+  color: var(--primary-dark);
   font-weight: 600;
 }
 
 .lien-inscription a:hover {
-  text-decoration: underline;
+  color: var(--coral-dark);
 }
 
+/* ---------- CREER QUESTIONNAIRE ---------- */
+.container {
+  width: 100%;
+  max-width: 760px;
+  background-color: var(--bg-card);
+  padding: 2.5rem 2rem;
+  border: 3px solid var(--primary);
+  box-shadow: 10px 10px 0 var(--primary-light);
+}
+
+.container > h1 {
+  margin-bottom: 1.5rem;
+}
+
+.card {
+  background-color: #ffffff;
+  border: 2px solid var(--accent);
+  box-shadow: 6px 6px 0 var(--accent-light);
+  padding: 1.4rem;
+  margin-bottom: 1.75rem;
+}
+
+.card > *:last-child {
+  margin-bottom: 0;
+}
+
+.qhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--accent-light);
+}
+
+.qtitle {
+  font-family: "Montserrat", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+}
+
+.options-zone {
+  margin-top: 0.25rem;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.option input[type="text"] {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.option label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.option input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+button.sec,
+.btn-etat {
+  padding: 0.6rem 1.1rem;
+  font-family: "Inter", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+  background-color: #ffffff;
+  border: 2px solid var(--primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+button.sec:hover,
+.btn-etat:hover {
+  background-color: var(--primary-light);
+}
+
+button.del {
+  padding: 0.4rem 0.8rem;
+  font-family: "Inter", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--coral-dark);
+  background-color: #ffffff;
+  border: 2px solid var(--coral);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+button.del:hover {
+  background-color: var(--coral-light);
+}
+
+#form > p {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+#form > p button.sec {
+  width: 100%;
+}
+
+/* ---------- ADMIN ---------- */
 .main-admin {
   width: 100%;
   max-width: 1100px;
   background-color: var(--bg-card);
-  border-radius: 18px;
   padding: 2.5rem 2rem;
-  box-shadow:
-    0 20px 40px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-color);
+  border: 3px solid var(--primary);
+  box-shadow: 10px 10px 0 var(--primary-light);
 }
 
 .accueil {
   margin-bottom: 2rem;
 }
 
-.accueil h1 {
-  display: inline-block;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-weight: 700;
-  font-size: 1.95rem;
-  margin-bottom: 0.5rem;
-  letter-spacing: -0.02em;
-  background: linear-gradient(135deg, var(--primary) 0%, #f43f5e 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
-section h2 {
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-weight: 700;
-  font-size: 1.2rem;
-  color: var(--accent);
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border-color);
-}
-
 .accueil p {
   font-size: 1.125rem;
   color: var(--text-muted);
+}
+
+section h2 {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: var(--coral);
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 3px solid var(--coral-light);
 }
 
 .main-admin section + section {
@@ -358,13 +407,14 @@ th,
 td {
   padding: 0.75rem;
   text-align: left;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--primary-light);
 }
 
 th {
   font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-weight: 700;
+  color: var(--primary-dark);
+  border-bottom: 2px solid var(--primary);
 }
 
 td[data-label="E-mail"] {
@@ -372,57 +422,44 @@ td[data-label="E-mail"] {
 }
 
 tbody tr:hover {
-  background-color: var(--bg-input);
+  background-color: var(--bg-hover);
 }
 
 .badge {
   display: inline-block;
   white-space: nowrap;
-  padding: 0.15rem 0.6rem;
+  padding: 0.1rem 0.65rem;
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-muted);
-  background-color: rgba(148, 163, 184, 0.15);
+  background-color: #ffffff;
+  border: 2px solid var(--primary-light);
   border-radius: 999px;
 }
 
+/* Le vert n'est pas dans le logo : "badge-vert" s'affiche en violet */
 .badge-vert {
-  color: #34d399;
-  background-color: rgba(52, 211, 153, 0.15);
+  color: var(--primary-dark);
+  background-color: var(--primary-light);
+  border-color: var(--primary);
 }
 
 .badge-orange {
-  color: var(--accent);
-  background-color: rgba(245, 158, 11, 0.15);
+  color: var(--accent-dark);
+  background-color: var(--accent-light);
+  border-color: var(--accent);
 }
 
 .badge-rouge {
-  color: #fb7185;
-  background-color: rgba(251, 113, 133, 0.15);
+  color: var(--coral-dark);
+  background-color: var(--coral-light);
+  border-color: var(--coral);
 }
 
 .btn-etat {
-  min-width: 6.5rem;
-  padding: 0.4rem 0.8rem;
-  font-family: "Inter", sans-serif;
+  min-width: 6.75rem;
+  padding: 0.35rem 0.8rem;
   font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-main);
-  background-color: var(--bg-input);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-
-.btn-etat:hover {
-  border-color: var(--primary);
-}
-
-.btn-etat:focus-visible {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px var(--focus-ring);
 }
 
 @media (max-width: 900px) {
@@ -442,8 +479,7 @@ tbody tr:hover {
 
   .main-admin tbody tr {
     padding: 0.5rem 1rem;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
+    border: 2px solid var(--primary-light);
   }
 
   .main-admin tbody tr + tr {
@@ -465,7 +501,112 @@ tbody tr:hover {
     content: attr(data-label);
     flex-shrink: 0;
     font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--text-muted);
+    font-weight: 700;
+    color: var(--primary-dark);
   }
+}
+
+.ligne-lien {
+  display: flex;
+  gap: 1rem;
+}
+
+.ligne-lien input[type="url"] {
+  margin-bottom: 0;
+}
+
+.ligne-lien button {
+  width: auto;
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+form.form-profil {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.5rem;
+}
+
+.form-profil label {
+  display: block;
+}
+
+.form-profil button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  width: auto;
+}
+
+@media (max-width: 600px) {
+  body::before {
+    height: 84px;
+    background-size: auto 42px;
+  }
+
+  .container {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .option {
+    flex-wrap: wrap;
+  }
+
+  .ligne-lien {
+    flex-direction: column;
+  }
+
+  form.form-profil {
+    grid-template-columns: 1fr;
+  }
+
+  .form-profil button {
+    width: 100%;
+  }
+}
+
+main,
+.container {
+  margin: auto 0;
+}
+
+.footer {
+  margin-top: 2.5rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  background-color: #ffffff;
+  text-align: center;
+}
+
+.footer-titre {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--coral);
+}
+
+.btn-creer {
+  display: inline-block;
+  width: auto;
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  text-decoration: none;
+}
+
+section h3 {
+  margin-bottom: 0.75rem;
+  font-family: "Montserrat", sans-serif;
+  font-size: 1rem;
+}
+
+table + h3 {
+  margin-top: 36px;
+}
+
+.table-reponses {
+  margin-top: 1.5rem;
 }
