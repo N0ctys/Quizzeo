@@ -4,7 +4,7 @@ require_once __DIR__ . '/db.php';
 
 $erreur = "";
 
-// Rôle en BDD => page d'arrivée
+
 $pages = [
     "admin"          => "../frontend/index-admin.php",
     "administrateur" => "../frontend/index-admin.php",
