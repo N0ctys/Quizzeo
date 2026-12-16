@@ -35,7 +35,7 @@ $eleves = $requete->fetchAll(PDO::FETCH_GROUP);
 
 $noms_statut = [
     'brouillon' => "En cours d'écriture",
-    'publie' => 'Lancé',
+    'publie' => 'en cours',
     'termine' => 'Terminé',
 ];
 
