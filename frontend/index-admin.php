@@ -15,7 +15,6 @@ $liste_quizz = $pdo->query(
      ORDER BY questionnaire.date_creation DESC'
 )->fetchAll();
 
-// Ce qui est écrit en BDD => ce qu'on affiche
 $noms_roles = [
     'ecole' => 'École',
     'entreprise' => 'Entreprise',
@@ -47,8 +46,11 @@ $couleurs_statut = [
   <body>
     <main class="main-admin">
       <div class="accueil">
-        <h1>Accueil</h1>
-        <p>Bienvenue sur votre espace administrateur</p>
+        <div>
+          <h1>Accueil</h1>
+          <p>Bienvenue sur votre espace administrateur</p>
+        </div>
+        <a href="../backend/deconnexion.php" class="btn-etat btn-deconnexion">Se déconnecter</a>
       </div>
 
       <section>
@@ -128,7 +130,6 @@ $couleurs_statut = [
     <?php include __DIR__ . '/footer.php'; ?>
 
     <script>
-      // Change seulement l'affichage, rien n'est enregistré en BDD pour l'instant
       document.querySelectorAll(".btn-etat").forEach((bouton) => {
         bouton.addEventListener("click", () => {
           const etat = bouton.closest("tr").querySelector(".etat");

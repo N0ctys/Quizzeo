@@ -57,7 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Nouveau calcul à chaque affichage de la page
 $a = random_int(1, 9);
 $b = random_int(1, 9);
 $_SESSION['captcha_reponse'] = $a + $b;
@@ -206,7 +205,6 @@ $_SESSION['captcha_reponse'] = $a + $b;
             if (e.key === "Escape") fermer();
         });
 
-        // Pas d'envoi tant que le captcha n'est pas bon
         form.addEventListener("submit", (e) => {
             if (!valide) {
                 e.preventDefault();

@@ -1,8 +1,6 @@
 <?php
-// creer_questionnaire.php
 session_start();
 
-/* ---------- CONFIG BDD ---------- */
 $dsn  = 'mysql:host=localhost;port=3306;dbname=bdd_form;charset=utf8mb4';
 $user = 'root';
 $pass = '';
@@ -11,27 +9,22 @@ $pdo  = new PDO($dsn, $user, $pass, [
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 ]);
 
-/* ---------- UTILISATEUR CONNECTÉ ----------
-   Adaptez selon votre système de connexion : on attend
-   $_SESSION['user_id'] = utilisateur.id et $_SESSION['role']. */
 if (empty($_SESSION['user_id'])) {
     http_response_code(403);
     exit('Vous devez être connecté pour créer un questionnaire.');
 }
 $userId = $_SESSION['user_id'];
 
-/* ---------- CSRF ---------- */
 if (empty($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
 }
 
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
-function newId(): string { return bin2hex(random_bytes(16)); } // 32 caractères
+function newId(): string { return bin2hex(random_bytes(16)); }
 
 $erreurs = [];
 $succes  = null;
 
-/* ---------- TRAITEMENT DU FORMULAIRE ---------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
@@ -51,7 +44,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $typesValides = ['choix_unique', 'choix_multiple', 'texte_libre'];
 
-    // Validation des questions
     foreach ($questions as $i => $q) {
         $n = $i + 1;
         $enonce = trim($q['enonce'] ?? '');
@@ -76,7 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Enregistrement
     if (!$erreurs) {
         try {
             $pdo->beginTransaction();
@@ -113,7 +104,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if ($lib === '') continue;
 
                         $correcte = !empty($o['correcte']);
-                        // choix unique : une seule bonne réponse
                         if ($q['type'] === 'choix_unique' && $correcte) {
                             if ($firstCorrect) $correcte = false;
                             $firstCorrect = true;
@@ -130,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->commit();
             $succes = [
                 'titre' => $titre,
-                'lien'  => 'repondre.php?token=' . $jeton, // à adapter à votre page de réponse
+                'lien'  => 'http://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . '/repondre.php?token=' . $jeton,
             ];
         } catch (Throwable $e) {
             $pdo->rollBack();

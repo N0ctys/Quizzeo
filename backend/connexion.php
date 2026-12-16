@@ -4,7 +4,6 @@ require_once __DIR__ . '/db.php';
 
 $erreur = "";
 
-
 $pages = [
     "admin"          => "../frontend/index-admin.php",
     "administrateur" => "../frontend/index-admin.php",
@@ -40,6 +39,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $_SESSION["user_id"] = $user["id"];
                 $_SESSION["prenom"]  = $user["Prenom"];
                 $_SESSION["role"]    = $role;
+
+                if (!empty($_SESSION["quizz_token"])) {
+                    header("Location: repondre.php?token=" . urlencode($_SESSION["quizz_token"]));
+                    exit;
+                }
 
                 header("Location: " . $pages[$role]);
                 exit;

@@ -1,5 +1,4 @@
 <?php
-// db.php — Connexion PDO à la base bdd_form
 
 $host = 'localhost';
 $dbname = 'bdd_form';
