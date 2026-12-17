@@ -6,6 +6,8 @@ $message = '';
 $erreur = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nom = trim($_POST['nom'] ?? '');
+    $prenom = trim($_POST['prenom'] ?? '');
     $pseudo = trim($_POST['pseudo'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
@@ -14,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $rolesAutorises = ['ecole', 'entreprise', 'utilisateur'];
 
-    if ($pseudo === '' || $email === '' || $password === '') {
+    if ($nom === '' || $prenom === '' || $pseudo === '' || $email === '' || $password === '') {
         $erreur = 'Veuillez remplir tous les champs obligatoires.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $erreur = 'Adresse e-mail invalide.';
@@ -35,14 +37,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $actif = 1;
 
                 $stmt = $pdo->prepare(
-                    'INSERT INTO utilisateur (id, mail, Nom, Prenom, mdp, derniere_connexion, Role, actif)
-                     VALUES (:id, :mail, :nom, :prenom, :mdp, :derniere_connexion, :role, :actif)'
+                    'INSERT INTO utilisateur (id, mail, Nom, Prenom, Pseudo, mdp, derniere_connexion, Role, actif)
+                     VALUES (:id, :mail, :nom, :prenom, :pseudo, :mdp, :derniere_connexion, :role, :actif)'
                 );
                 $stmt->execute([
                     'id' => $id,
                     'mail' => $email,
-                    'nom' => null,
-                    'prenom' => $pseudo,
+                    'nom' => $nom,
+                    'prenom' => $prenom,
+                    'pseudo' => $pseudo,
                     'mdp' => $passwordHash,
                     'derniere_connexion' => null,
                     'role' => $roles,
@@ -51,7 +54,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['flash_succes'] = 'Inscription réussie, vous pouvez maintenant vous connecter.';
                 header('Location: connexion.php');
                 exit;
-                $message = 'Inscription prise en compte pour ' . htmlspecialchars($pseudo, ENT_QUOTES, 'UTF-8') . ' (' . htmlspecialchars($roles, ENT_QUOTES, 'UTF-8') . ').';
             }
         } catch (PDOException $e) {
             $erreur = "Erreur lors de l'enregistrement en base de données.";
@@ -88,6 +90,24 @@ $_SESSION['captcha_reponse'] = $a + $b;
 
         <section>
             <form action="main.php" method="POST" class="adhesion">
+                <label for="nom">Votre nom</label>
+                <input
+                    type="text"
+                    id="nom"
+                    name="nom"
+                    required
+                    placeholder="Dupont"
+                />
+
+                <label for="prenom">Votre prénom</label>
+                <input
+                    type="text"
+                    id="prenom"
+                    name="prenom"
+                    required
+                    placeholder="Alexandre"
+                />
+
                 <label for="pseudo">Votre pseudo</label>
                 <input
                     type="text"
