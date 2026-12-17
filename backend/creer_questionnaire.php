@@ -122,6 +122,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'titre' => $titre,
                 'lien'  => 'http://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . '/repondre.php?token=' . $jeton,
             ];
+            $_SESSION['flash_succes'] = [
+                'titre' => $titre,
+                'lien'  => 'http://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . '/repondre.php?token=' . $jeton,
+            ];
+          header('Location: ../frontend/index-entreprise.php');
+          exit;
         } catch (Throwable $e) {
             $pdo->rollBack();
             $erreurs[] = 'Erreur lors de l’enregistrement : ' . $e->getMessage();
