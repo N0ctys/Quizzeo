@@ -35,7 +35,7 @@ $eleves = $requete->fetchAll(PDO::FETCH_GROUP);
 
 $noms_statut = [
     'brouillon' => "En cours d'écriture",
-    'publie' => 'Lancé',
+    'publie' => 'en cours',
     'termine' => 'Terminé',
 ];
 
@@ -58,6 +58,7 @@ $couleurs_statut = [
       <div class="accueil">
         <div>
           <h1>Accueil</h1>
+          <p>Bienvenue <?= htmlspecialchars($_SESSION['prenom'] ?? '') ?> !</p>
           <p>Bienvenue sur votre espace école</p>
         </div>
         <?php if ($user_id !== ''): ?>

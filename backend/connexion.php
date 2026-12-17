@@ -53,6 +53,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 }
+if (isset($user['actif']) && !$user['actif']) {
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">

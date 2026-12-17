@@ -7,7 +7,10 @@ $user_id = $_SESSION['user_id'] ?? '';
 if (empty($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
 }
-
+if ($user_id == '') {
+    header('Location: ../backend/connexion.php&error=Vous devez être connecté pour accéder à cette page.');
+    exit;
+}
 $requete = $pdo->prepare(
     'SELECT questionnaire.id, questionnaire.titre, questionnaire.date_creation, questionnaire.statut,
             IFNULL(questionnaire.actif, 1) AS actif, questionnaire.jeton_lien, COUNT(participation.id) AS nb_reponses
@@ -76,7 +79,7 @@ foreach ($options as $id_question => $liste) {
 
 $noms_statut = [
     'brouillon' => "En cours d'écriture",
-    'publie' => 'Lancé',
+    'publie' => 'en cours',
     'termine' => 'Terminé',
 ];
 
@@ -99,6 +102,7 @@ $couleurs_statut = [
       <div class="accueil">
         <div>
           <h1>Accueil</h1>
+          <p>Bienvenue <?= htmlspecialchars($_SESSION['prenom'] ?? '') ?> !</p>
           <p>Bienvenue sur votre espace entreprise</p>
         </div>
         <?php if ($user_id !== ''): ?>

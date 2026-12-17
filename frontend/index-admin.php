@@ -1,15 +1,17 @@
 <?php
+session_start();
+
 require_once __DIR__ . '/../backend/db.php';
 
 $utilisateurs = $pdo->query(
-    'SELECT Prenom AS pseudo, mail, Role AS role, derniere_connexion, IFNULL(actif, 1) AS actif
+    'SELECT id, Prenom AS pseudo, mail, Role AS role, derniere_connexion, IFNULL(actif, 1) AS actif
      FROM utilisateur
      ORDER BY Prenom'
 )->fetchAll();
 
 $liste_quizz = $pdo->query(
-    'SELECT questionnaire.titre, utilisateur.Prenom AS createur, questionnaire.date_creation,
-            questionnaire.statut, questionnaire.actif
+    'SELECT questionnaire.id, questionnaire.titre, utilisateur.Prenom AS createur,
+            questionnaire.date_creation, questionnaire.statut, questionnaire.actif
      FROM questionnaire
      JOIN utilisateur ON questionnaire.id_1 = utilisateur.id
      ORDER BY questionnaire.date_creation DESC'
@@ -48,6 +50,7 @@ $couleurs_statut = [
       <div class="accueil">
         <div>
           <h1>Accueil</h1>
+          <p>Bienvenue <?= htmlspecialchars($_SESSION['prenom'] ?? '') ?> !</p>
           <p>Bienvenue sur votre espace administrateur</p>
         </div>
         <a href="../backend/deconnexion.php" class="btn-etat btn-deconnexion">Se déconnecter</a>
@@ -79,7 +82,7 @@ $couleurs_statut = [
                 <span class="badge <?= $utilisateur['actif'] ? 'badge-vert' : 'badge-rouge' ?> etat"><?= $utilisateur['actif'] ? 'Actif' : 'Désactivé' ?></span>
               </td>
               <td data-label="Action">
-                <button type="button" class="btn-etat"><?= $utilisateur['actif'] ? 'Désactiver' : 'Activer' ?></button>
+                <button type="button" class="btn-etat" data-type="utilisateur" data-id="<?= htmlspecialchars($utilisateur['id']) ?>"><?= $utilisateur['actif'] ? 'Désactiver' : 'Activer' ?></button>
               </td>
             </tr>
             <?php endforeach; ?>
@@ -118,7 +121,7 @@ $couleurs_statut = [
                 <span class="badge <?= $quizz['actif'] ? 'badge-vert' : 'badge-rouge' ?> etat"><?= $quizz['actif'] ? 'Actif' : 'Désactivé' ?></span>
               </td>
               <td data-label="Action">
-                <button type="button" class="btn-etat"><?= $quizz['actif'] ? 'Désactiver' : 'Activer' ?></button>
+                <button type="button" class="btn-etat" data-type="questionnaire" data-id="<?= htmlspecialchars($quizz['id']) ?>"><?= $quizz['actif'] ? 'Désactiver' : 'Activer' ?></button>
               </td>
             </tr>
             <?php endforeach; ?>
@@ -130,13 +133,31 @@ $couleurs_statut = [
     <?php include __DIR__ . '/footer.php'; ?>
 
     <script>
-      document.querySelectorAll(".btn-etat").forEach((bouton) => {
-        bouton.addEventListener("click", () => {
+      document.querySelectorAll("button.btn-etat").forEach((bouton) => {
+        bouton.addEventListener("click", async () => {
           const etat = bouton.closest("tr").querySelector(".etat");
-          const actif = etat.classList.toggle("badge-vert");
-          etat.classList.toggle("badge-rouge", !actif);
-          etat.textContent = actif ? "Actif" : "Désactivé";
-          bouton.textContent = actif ? "Désactiver" : "Activer";
+          const nouvelEtat = etat.classList.contains("badge-vert") ? 0 : 1;
+
+          const reponse = await fetch("../backend/basculer_actif.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({
+              type: bouton.dataset.type,
+              id: bouton.dataset.id,
+              actif: nouvelEtat,
+            }),
+          });
+
+          if (!reponse.ok) {
+            alert("Erreur " + reponse.status + " : " + (await reponse.text()));
+            return;
+          }
+
+          // On ne met à jour l'affichage qu'après confirmation du serveur
+          etat.classList.toggle("badge-vert", nouvelEtat === 1);
+          etat.classList.toggle("badge-rouge", nouvelEtat === 0);
+          etat.textContent = nouvelEtat ? "Actif" : "Désactivé";
+          bouton.textContent = nouvelEtat ? "Désactiver" : "Activer";
         });
       });
     </script>

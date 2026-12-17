@@ -87,6 +87,7 @@ $participations = $requete->fetchAll();
       <div class="accueil">
         <div>
           <h1>Accueil</h1>
+          <p>Bienvenue <?= htmlspecialchars($_SESSION['prenom'] ?? '') ?> !</p>
           <p>Bienvenue sur votre espace utilisateur</p>
         </div>
         <?php if ($user_id !== ''): ?>
