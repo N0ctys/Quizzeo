@@ -23,7 +23,45 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8')
 function newId(): string { return bin2hex(random_bytes(16)); }
 
 $erreurs = [];
-$succes  = null;
+$page = '../frontend/' . (($_SESSION['role'] ?? '') === 'entreprise' ? 'index-entreprise.php' : 'index-ecole.php');
+
+$idQuestionnaire = is_string($_GET['id'] ?? null) ? $_GET['id'] : '';
+$modification    = $idQuestionnaire !== '';
+$titre           = '';
+$statut          = 'brouillon';
+$questions       = [];
+
+if ($modification) {
+    $requete = $pdo->prepare(
+        "SELECT titre, jeton_lien FROM questionnaire WHERE id = ? AND id_1 = ? AND statut = 'brouillon'"
+    );
+    $requete->execute([$idQuestionnaire, $userId]);
+    $brouillon = $requete->fetch();
+
+    if (!$brouillon) {
+        header('Location: ' . $page);
+        exit;
+    }
+
+    $titre = $brouillon['titre'];
+    $jeton = $brouillon['jeton_lien'];
+
+    $requete = $pdo->prepare('SELECT id, enonce, type, points FROM question WHERE id_1 = ? ORDER BY ordre + 0');
+    $requete->execute([$idQuestionnaire]);
+    $questions = $requete->fetchAll();
+
+    $requete = $pdo->prepare(
+        'SELECT option_reponse.libelle, option_reponse.est_correcte AS correcte
+         FROM propose
+         JOIN option_reponse ON propose.id_1 = option_reponse.id
+         WHERE propose.id = ?
+         ORDER BY option_reponse.libelle'
+    );
+    foreach ($questions as $i => $q) {
+        $requete->execute([$q['id']]);
+        $questions[$i]['options'] = $requete->fetchAll();
+    }
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -33,12 +71,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $titre     = trim($_POST['titre'] ?? '');
     $statut    = in_array($_POST['statut'] ?? '', ['brouillon', 'publie'], true) ? $_POST['statut'] : 'brouillon';
-    $questions = $_POST['questions'] ?? [];
+    $questions = is_array($_POST['questions'] ?? null) ? $_POST['questions'] : [];
+    $questions = array_values(array_filter($questions, 'is_array'));
 
     if ($titre === '' || mb_strlen($titre) > 50) {
         $erreurs[] = 'Le titre est obligatoire (50 caractères maximum).';
     }
-    if (!is_array($questions) || count($questions) === 0) {
+    if (count($questions) === 0) {
         $erreurs[] = 'Ajoutez au moins une question.';
     }
 
@@ -72,13 +111,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $pdo->beginTransaction();
 
-            $idQuestionnaire = newId();
-            $jeton           = bin2hex(random_bytes(16));
+            if ($modification) {
+                $requete = $pdo->prepare(
+                    "SELECT id FROM questionnaire WHERE id = ? AND id_1 = ? AND statut = 'brouillon' FOR UPDATE"
+                );
+                $requete->execute([$idQuestionnaire, $userId]);
+                if (!$requete->fetch()) {
+                    throw new RuntimeException('ce questionnaire est déjà lancé.');
+                }
 
-            $pdo->prepare(
-                'INSERT INTO questionnaire (id, titre, statut, actif, jeton_lien, date_creation, id_1)
-                 VALUES (?, ?, ?, ?, ?, CURDATE(), ?)'
-            )->execute([$idQuestionnaire, $titre, $statut, '1', $jeton, $userId]);
+                $pdo->prepare('UPDATE questionnaire SET titre = ?, statut = ? WHERE id = ?')
+                    ->execute([$titre, $statut, $idQuestionnaire]);
+
+                $requete = $pdo->prepare(
+                    'SELECT propose.id_1 FROM propose JOIN question ON propose.id = question.id WHERE question.id_1 = ?'
+                );
+                $requete->execute([$idQuestionnaire]);
+                $anciennesOptions = $requete->fetchAll(PDO::FETCH_COLUMN);
+
+                $pdo->prepare(
+                    'DELETE propose FROM propose JOIN question ON propose.id = question.id WHERE question.id_1 = ?'
+                )->execute([$idQuestionnaire]);
+
+                $supOption = $pdo->prepare('DELETE FROM option_reponse WHERE id = ?');
+                foreach ($anciennesOptions as $idOption) {
+                    $supOption->execute([$idOption]);
+                }
+
+                $pdo->prepare('DELETE FROM question WHERE id_1 = ?')->execute([$idQuestionnaire]);
+            } else {
+                $idQuestionnaire = newId();
+                $jeton           = bin2hex(random_bytes(16));
+
+                $pdo->prepare(
+                    'INSERT INTO questionnaire (id, titre, statut, actif, jeton_lien, date_creation, id_1)
+                     VALUES (?, ?, ?, ?, ?, CURDATE(), ?)'
+                )->execute([$idQuestionnaire, $titre, $statut, '1', $jeton, $userId]);
+            }
 
             $insQuestion = $pdo->prepare(
                 'INSERT INTO question (id, enonce, type, points, ordre, id_1) VALUES (?, ?, ?, ?, ?, ?)'
@@ -118,45 +187,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $pdo->commit();
-            $succes = [
+            $_SESSION['quizz_cree'] = [
                 'titre' => $titre,
+                'statut' => $statut,
+                'modifie' => $modification,
                 'lien'  => 'http://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . '/repondre.php?token=' . $jeton,
             ];
-            $_SESSION['flash_succes'] = [
-                'titre' => $titre,
-                'lien'  => 'http://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . '/repondre.php?token=' . $jeton,
-            ];
-          header('Location: ../frontend/index-entreprise.php');
-          exit;
+            header('Location: ' . $page);
+            exit;
         } catch (Throwable $e) {
             $pdo->rollBack();
             $erreurs[] = 'Erreur lors de l’enregistrement : ' . $e->getMessage();
         }
     }
 }
+
+$questionsFormulaire = array_map(fn($q) => [
+    'enonce' => $q['enonce'] ?? '',
+    'type' => $q['type'] ?? 'choix_unique',
+    'points' => $q['points'] ?? 1,
+    'options' => array_map(fn($o) => [
+        'libelle' => $o['libelle'] ?? '',
+        'correcte' => !empty($o['correcte']),
+    ], array_values($q['options'] ?? [])),
+], $questions);
+$titrePage = $modification ? 'Modifier le questionnaire' : 'Créer un questionnaire';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Créer un questionnaire</title>
+<title><?= $titrePage ?></title>
 <link rel="stylesheet" href="../frontend/style.css">
 </head>
 <body>
 <div class="container">
-  <h1>Créer un questionnaire</h1>
+  <h1><?= $titrePage ?></h1>
 
   <?php foreach ($erreurs as $e): ?>
     <div class="erreur"><?= h($e) ?></div>
   <?php endforeach; ?>
-
-  <?php if ($succes): ?>
-    <div class="ok">
-      Questionnaire « <?= h($succes['titre']) ?> » créé.<br>
-      Lien de partage : <code><?= h($succes['lien']) ?></code>
-    </div>
-  <?php endif; ?>
 
   <form method="post" id="form">
     <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
@@ -164,11 +235,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="card">
       <label for="titre">Titre du questionnaire</label>
       <input type="text" id="titre" name="titre" maxlength="50" required
-             value="<?= h($_POST['titre'] ?? '') ?>">
+             value="<?= h($titre) ?>">
       <label for="statut">Statut</label>
       <select id="statut" name="statut">
         <option value="brouillon">Brouillon</option>
-        <option value="publie">Publié</option>
+        <option value="publie"<?= $statut === 'publie' ? ' selected' : '' ?>>Publié</option>
       </select>
     </div>
 
@@ -184,10 +255,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php include __DIR__ . '/../frontend/footer.php'; ?>
 
 <script>
+const questionsInitiales = <?= json_encode($questionsFormulaire, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 let qCount = 0;
 const container = document.getElementById('questions');
 
-function addQuestion() {
+function addQuestion(question = null) {
   const qi = qCount++;
   const div = document.createElement('div');
   div.className = 'card';
@@ -214,16 +286,25 @@ function addQuestion() {
       </div>
     </div>
     <div class="options-zone">
-      <label>Options (cochez les bonnes réponses)</label>
+      <label class="options-titre"></label>
       <div class="options"></div>
       <button type="button" class="sec" style="margin-top:8px" onclick="addOption(this.closest('.card'))">+ Option</button>
     </div>`;
   container.appendChild(div);
-  addOption(div); addOption(div);
+
+  const type = div.querySelector('select');
+  if (question) {
+    div.querySelector('[name$="[enonce]"]').value = question.enonce;
+    div.querySelector('[name$="[points]"]').value = question.points;
+    type.value = question.type;
+    question.options.forEach((option) => addOption(div, option));
+  }
+  while (div.querySelectorAll('.option').length < 2) addOption(div);
+  toggleType(type);
   renumber();
 }
 
-function addOption(card) {
+function addOption(card, option = null) {
   const qi = card.dataset.qi;
   const opts = card.querySelector('.options');
   const oi = opts.children.length ? Number(opts.lastElementChild.dataset.oi) + 1 : 0;
@@ -232,14 +313,31 @@ function addOption(card) {
   d.dataset.oi = oi;
   d.innerHTML = `
     <input type="text" name="questions[${qi}][options][${oi}][libelle]" maxlength="50" placeholder="Libellé de l'option">
-    <label><input type="checkbox" name="questions[${qi}][options][${oi}][correcte]" value="1"> Correcte</label>
+    <label><input type="checkbox" name="questions[${qi}][options][${oi}][correcte]" value="1" onchange="limiterCorrectes(this)"> Correcte</label>
     <button type="button" class="del" onclick="this.parentElement.remove()">×</button>`;
   opts.appendChild(d);
+  if (option) {
+    d.querySelector('input[type="text"]').value = option.libelle;
+    d.querySelector('input[type="checkbox"]').checked = option.correcte;
+  }
+}
+
+function limiterCorrectes(choisie) {
+  const card = choisie.closest('.card');
+  if (!choisie.checked || card.querySelector('select').value !== 'choix_unique') return;
+  card.querySelectorAll('.option input[type="checkbox"]').forEach((c) => {
+    c.checked = c === choisie;
+  });
 }
 
 function toggleType(select) {
   const zone = select.closest('.card').querySelector('.options-zone');
   zone.style.display = select.value === 'texte_libre' ? 'none' : 'block';
+  zone.querySelector('.options-titre').textContent = select.value === 'choix_unique'
+    ? 'Options (cochez la bonne réponse)'
+    : 'Options (cochez les bonnes réponses)';
+  const cochee = zone.querySelector('input[type="checkbox"]:checked');
+  if (cochee) limiterCorrectes(cochee);
 }
 
 function renumber() {
@@ -248,7 +346,11 @@ function renumber() {
   });
 }
 
-addQuestion();
+if (questionsInitiales.length) {
+  questionsInitiales.forEach((question) => addQuestion(question));
+} else {
+  addQuestion();
+}
 </script>
 </body>
 </html>
