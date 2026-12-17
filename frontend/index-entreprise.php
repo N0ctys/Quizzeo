@@ -1,16 +1,18 @@
 <?php
 session_start();
 require_once __DIR__ . '/../backend/db.php';
+require_once __DIR__ . '/../backend/verifier_role.php';
 
-$user_id = $_SESSION['user_id'] ?? '';
+exiger_role(['entreprise']);
+
+$user_id = $_SESSION['user_id'];
+$quizz_cree = $_SESSION['quizz_cree'] ?? null;
+unset($_SESSION['quizz_cree']);
 
 if (empty($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
 }
-if ($user_id == '') {
-    header('Location: ../backend/connexion.php&error=Vous devez être connecté pour accéder à cette page.');
-    exit;
-}
+
 $requete = $pdo->prepare(
     'SELECT questionnaire.id, questionnaire.titre, questionnaire.date_creation, questionnaire.statut,
             IFNULL(questionnaire.actif, 1) AS actif, questionnaire.jeton_lien, COUNT(participation.id) AS nb_reponses
@@ -105,15 +107,18 @@ $couleurs_statut = [
           <p>Bienvenue <?= htmlspecialchars($_SESSION['prenom'] ?? '') ?> !</p>
           <p>Bienvenue sur votre espace entreprise</p>
         </div>
-        <?php if ($user_id !== ''): ?>
         <a href="../backend/deconnexion.php" class="btn-etat btn-deconnexion">Se déconnecter</a>
-        <?php endif; ?>
       </div>
 
-      <?php if ($user_id === ''): ?>
-      <p class="erreur">
-        Vous n'êtes pas connecté. <a href="../backend/connexion.php">Se connecter</a>
-      </p>
+      <?php if ($quizz_cree): ?>
+      <div class="ok">
+        Quizz « <?= htmlspecialchars($quizz_cree['titre']) ?> » <?= $quizz_cree['modifie'] ? 'modifié' : 'créé' ?>.<br>
+        <?php if ($quizz_cree['statut'] === 'publie'): ?>
+        Lien de partage : <code><?= htmlspecialchars($quizz_cree['lien']) ?></code>
+        <?php else: ?>
+        Cliquez sur « Lancer » pour pouvoir le partager.
+        <?php endif; ?>
+      </div>
       <?php endif; ?>
 
       <section>
@@ -155,6 +160,7 @@ $couleurs_statut = [
                   <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>" />
                   <input type="hidden" name="id_quizz" value="<?= htmlspecialchars($quizz['id']) ?>" />
                   <?php if ($quizz['statut'] === 'brouillon'): ?>
+                  <a href="../backend/creer_questionnaire.php?id=<?= urlencode($quizz['id']) ?>" class="btn-etat">Modifier</a>
                   <button type="submit" name="action" value="lancer" class="btn-etat">Lancer</button>
                   <?php else: ?>
                   <button type="button" class="btn-etat btn-lien" data-lien="../backend/repondre.php?token=<?= htmlspecialchars($quizz['jeton_lien']) ?>">Copier le lien</button>

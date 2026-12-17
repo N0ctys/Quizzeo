@@ -2,6 +2,9 @@
 session_start();
 
 require_once __DIR__ . '/../backend/db.php';
+require_once __DIR__ . '/../backend/verifier_role.php';
+
+exiger_role(['admin', 'administrateur']);
 
 $utilisateurs = $pdo->query(
     'SELECT id, Prenom AS pseudo, mail, Role AS role, derniere_connexion, IFNULL(actif, 1) AS actif
@@ -153,7 +156,6 @@ $couleurs_statut = [
             return;
           }
 
-          // On ne met à jour l'affichage qu'après confirmation du serveur
           etat.classList.toggle("badge-vert", nouvelEtat === 1);
           etat.classList.toggle("badge-rouge", nouvelEtat === 0);
           etat.textContent = nouvelEtat ? "Actif" : "Désactivé";

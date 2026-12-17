@@ -1,8 +1,11 @@
 <?php
 session_start();
 require_once __DIR__ . '/../backend/db.php';
+require_once __DIR__ . '/../backend/verifier_role.php';
 
-$user_id = $_SESSION['user_id'] ?? '';
+exiger_role(['utilisateur']);
+
+$user_id = $_SESSION['user_id'];
 
 if (empty($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
@@ -23,7 +26,7 @@ $erreur_profil = '';
 $profil_ok = !empty($_SESSION['profil_ok']);
 unset($_SESSION['profil_ok']);
 
-if ($user_id !== '' && is_string($_POST['pseudo'] ?? null)) {
+if (is_string($_POST['pseudo'] ?? null)) {
     $champs = array_map(fn($champ) => is_string($champ) ? $champ : '', $_POST);
     $pseudo = trim($champs['pseudo']);
     $email = trim($champs['email'] ?? '');
@@ -90,16 +93,8 @@ $participations = $requete->fetchAll();
           <p>Bienvenue <?= htmlspecialchars($_SESSION['prenom'] ?? '') ?> !</p>
           <p>Bienvenue sur votre espace utilisateur</p>
         </div>
-        <?php if ($user_id !== ''): ?>
         <a href="../backend/deconnexion.php" class="btn-etat btn-deconnexion">Se déconnecter</a>
-        <?php endif; ?>
       </div>
-
-      <?php if ($user_id === ''): ?>
-      <p class="erreur">
-        Vous n'êtes pas connecté. <a href="../backend/connexion.php">Se connecter</a>
-      </p>
-      <?php endif; ?>
 
       <section>
         <h2>Répondre à un quizz</h2>

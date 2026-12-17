@@ -2,7 +2,9 @@
 session_start();
 require_once __DIR__ . '/db.php';
 
-$erreur = "";
+$erreur = $_SESSION["flash_erreur"] ?? "";
+$succes = $_SESSION["flash_succes"] ?? "";
+unset($_SESSION["flash_erreur"], $_SESSION["flash_succes"]);
 
 $pages = [
     "admin"          => "../frontend/index-admin.php",
@@ -53,9 +55,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 }
-if (isset($user['actif']) && !$user['actif']) {
-    exit;
-}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -71,6 +70,10 @@ if (isset($user['actif']) && !$user['actif']) {
             <h1>Se connecter</h1>
             <p>Connectez-vous pour accéder à vos quiz sur QUIZZEO</p>
         </div>
+
+        <?php if ($succes !== ""): ?>
+            <p class="succes"><?= htmlspecialchars($succes, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
 
         <?php if ($erreur !== ""): ?>
             <p class="erreur"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></p>
