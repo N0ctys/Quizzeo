@@ -106,13 +106,16 @@ $_SESSION['captcha_reponse'] = $a + $b;
                     placeholder="nom@exemple.fr"
                 />
 
-                <label for="password">Votre mot de passe</label>
+               <label for="password">Votre mot de passe</label>
                 <input
                     type="password"
                     id="password"
                     name="password"
                     required
-                    placeholder="********"
+                    minlength="8"
+                    pattern="(?=.*[^A-Za-z0-9]).{8,}"
+                    title="8 caractères minimum, dont au moins 1 caractère spécial (ex : ! @ # $ %)"
+                    placeholder="8 caractères + 1 spécial"
                 />
 
                 <label for="roles">Votre rôle</label>
