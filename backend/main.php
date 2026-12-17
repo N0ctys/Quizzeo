@@ -20,6 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erreur = 'Veuillez remplir tous les champs obligatoires.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $erreur = 'Adresse e-mail invalide.';
+    } elseif (mb_strlen($password) < 8 || !preg_match('/[^A-Za-z0-9]/', $password)) {
+        $erreur = 'Le mot de passe doit contenir 8 caractères minimum, dont au moins 1 caractère spécial.';
     } elseif (!in_array($roles, $rolesAutorises, true)) {
         $erreur = 'Rôle invalide.';
     } elseif (!isset($_SESSION['captcha_reponse']) || $captcha !== (string) $_SESSION['captcha_reponse']) {

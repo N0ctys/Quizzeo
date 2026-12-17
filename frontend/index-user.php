@@ -40,6 +40,8 @@ if (is_string($_POST['pseudo'] ?? null)) {
         $erreur_profil = 'Le pseudo est obligatoire (50 caractères maximum).';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 200) {
         $erreur_profil = 'Adresse e-mail invalide.';
+    } elseif ($mdp !== '' && (mb_strlen($mdp) < 8 || !preg_match('/[^A-Za-z0-9]/', $mdp))) {
+        $erreur_profil = 'Le mot de passe doit contenir 8 caractères minimum, dont au moins 1 caractère spécial.';
     } elseif ($mdp !== ($champs['mdp_confirmation'] ?? '')) {
         $erreur_profil = 'Les deux mots de passe ne sont pas identiques.';
     } else {
@@ -178,12 +180,15 @@ $participations = $requete->fetchAll();
             />
           </div>
           <div>
-            <label for="mdp">Nouveau mot de passe</label>
+            <label for="mdp">Nouveau mot de passe (8 caractères + 1 spécial)</label>
             <input
               type="password"
               id="mdp"
               name="mdp"
               autocomplete="new-password"
+              minlength="8"
+              pattern="(?=.*[^A-Za-z0-9]).{8,}"
+              title="8 caractères minimum, dont au moins 1 caractère spécial (ex : ! @ # $ %)"
               placeholder="Laisser vide pour ne pas changer"
             />
           </div>
