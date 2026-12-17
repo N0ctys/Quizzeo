@@ -150,7 +150,7 @@ $couleurs_statut = [
             return;
           }
 
-          // On ne met à jour l'affichage qu'après confirmation du serveur
+         
           etat.classList.toggle("badge-vert", nouvelEtat === 1);
           etat.classList.toggle("badge-rouge", nouvelEtat === 0);
           etat.textContent = nouvelEtat ? "Actif" : "Désactivé";
