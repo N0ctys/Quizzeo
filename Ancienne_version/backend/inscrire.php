@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: text/html; charset=utf-8');
-session_start(); // AJOUT
+session_start(); 
  
 $erreurs = [];
 $succes = false;
